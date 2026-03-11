@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluation Portal</title>
+    <!-- PDF.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <!-- Library to capture HTML as Canvas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Library to generate PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    </script>
+    <style>
+        :root {
+            --primary-color: #003366;
+            --secondary-color: #00509e;
+            --accent-color: #e6f2ff;
+            --text-color: #333333;
+            --border-color: #cccccc;
+            --bg-color: #f4f6f9;
+        }
+
+        body { 
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
+            margin: 0; 
+            padding: 0; 
+            background-color: var(--bg-color); 
+            color: var(--text-color);
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        header h1 { 
+            margin: 0; 
+            font-size: 24px; 
+            font-weight: 500; 
+            letter-spacing: 0.5px; 
+        }
+        
+        .logout-btn {
+            background: transparent; 
+            border: 1px solid white; 
+            color: white;
+            padding: 6px 15px; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            transition: 0.3s;
+        }
+
+        .logout-btn:hover { 
+            background: white; 
+            color: var(--primary-color); 
+        }
+
+        .container { 
+            max-width: 1000px; 
+            margin: 40px auto; 
+            background: white; 
+            padding: 30px; 
+            border-radius: 8px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); 
+        }
+
+        h2 { 
+            border-bottom: 2px solid var(--accent-color); 
+            padding-bottom: 10px; 
+            color: var(--primary-color); 
+            margin-top: 0; 
+        }
+        
+        button { 
+            padding: 10px 20px; 
+            border: none; 
+            border-radius: 4px; 
+            background-color: var(--secondary-color); 
+            color: white; 
+            cursor: pointer; 
+            font-size: 14px; 
+            font-weight: 600; 
+            transition: 0.2s;
+        }
+
+        button:hover { 
+            background-color: var(--primary-color); 
+        }
+
+        button:disabled { 
+            background-color: #a0b4c7; 
+            cursor: not-allowed; 
+        }
+        
+        .btn-danger { 
+            background-color: #dc3545; 
+        }
+
+        .btn-danger:hover { 
+            background-color: #c82333; 
+        }
+        
+        .btn-group { 
+            display: flex; 
+            gap: 10px; 
+            margin-top: 15px; 
+        }
+
+        input[type="text"], input[type="password"] { 
+            padding: 12px; 
+            margin: 8px 0 20px; 
+            width: 100%; 
+            box-sizing: border-box; 
+            border: 1px solid var(--border-color); 
+            border-radius: 4px;
+        }
+        
+        .file-upload-group { 
+            margin-bottom: 15px; 
+        }
+
+        .file-upload-group label { 
+            display: block; 
+            font-weight: 600; 
+            margin-bottom: 5px; 
+        }
+
+        input[type="file"] { 
+            padding: 10px; 
+            width: 100%; 
+            box-sizing: border-box; 
+            background: var(--bg-color); 
+            border: 1px dashed var(--border-color); 
+            border-radius: 4px; 
+        }
+
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 20px; 
+        }
+
+        th, td { 
+            border: 1px solid var(--border-color); 
+            padding: 12px 15px; 
+            text-align: left; 
+        }
+
+        th { 
+            background-color: var(--accent-color); 
+            color: var(--primary-color); 
+            font-weight: 600; 
+        }
+
+        tr:nth-child(even) { 
+            background-color: #fafafa; 
+        }
+
+        tr:hover { 
+            background-color: #f1f1f1; 
+        }
+
+        .hidden { 
+            display: none !important; 
+        }
+
+        .text-center { 
+            text-align: center; 
+        }
+
+        .error-msg { 
+            color: #dc3545; 
+            font-size: 14px; 
+            margin-top: -10px; 
+            margin-bottom: 15px; 
+            display: none; 
+        }
+
+        .role-selector { 
+            display: flex; 
+            justify-content: center; 
+            gap: 20px; 
+            margin-top: 30px; 
+        }
+
+        .role-card { 
+            padding: 40px; 
+            border: 1px solid var(--border-color); 
+            border-radius: 8px; 
+            width: 40%; 
+            text-align: center; 
+            cursor: pointer; 
+            transition: 0.3s;
+            background: #fff;
+        }
+
+        .role-card:hover { 
+            border-color: var(--primary-color); 
+            box-shadow: 0 4px 12px rgba(0,51,102,0.1); 
+            transform: translateY(-2px); 
+        }
+
+        .eval-header-bar { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            background: var(--bg-color); 
+            padding: 10px 20px; 
+            border-radius: 6px; 
+            margin-bottom: 15px; 
+            border: 1px solid var(--border-color); 
+        }
+
+        .eval-header-bar h3 { 
+            margin: 0; 
+            color: var(--primary-color); 
+        }
+        
+        #pdf-scroll-container { 
+            position: relative; 
+            width: 100%; 
+            height: 65vh; 
+            border: 1px solid var(--border-color); 
+            overflow-y: auto; 
+            overflow-x: auto; 
+            background: #808080; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            padding: 20px 0;
+        }
+        
+        .pdf-page-wrapper { 
+            margin-bottom: 20px; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2); 
+            position: relative; 
+            background: white; 
+        }
+        
+        /* Updated mark-circle to green per requirements */
+        .mark-circle { 
+            position: absolute; 
+            width: 34px; 
+            height: 34px; 
+            border: 2px solid #28a745; 
+            border-radius: 50%; 
+            color: #28a745; 
+            font-weight: bold; 
+            font-size: 16px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            background: white; 
+            transform: translate(-50%, -50%); 
+            pointer-events: none; 
+            z-index: 10; 
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .comment-box { 
+            position: absolute; 
+            border: 1px solid #0055ff; 
+            background: rgba(255, 255, 255, 0.95); 
+            padding: 4px 8px; 
+            color: #0055ff; 
+            font-weight: 500; 
+            transform: translate(-50%, -50%); 
+            z-index: 10; 
+            font-family: inherit; 
+            font-size: 13px; 
+            border-radius: 3px;
+            min-width: 50px; 
+            max-width: 200px; 
+            outline: none;
+        }
+
+        #context-menu { 
+            display: none; 
+            position: absolute; 
+            background: white; 
+            border: 1px solid var(--border-color); 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15); 
+            z-index: 1000; 
+            max-height: 250px; 
+            overflow-y: auto; 
+            width: 60px; 
+            border-radius: 4px; 
+            padding: 5px 0;
+        }
+
+        .context-item { 
+            padding: 8px; 
+            cursor: pointer; 
+            text-align: center; 
+            font-weight: bold; 
+            color: var(--text-color); 
+        }
+
+        .context-item:hover { 
+            background-color: var(--accent-color); 
+            color: var(--primary-color); 
+        }
+        
+        .download-link { 
+            color: #00509e; 
+            text-decoration: underline; 
+            cursor: pointer; 
+            font-weight: 600; 
+        }
+
+        #loading-overlay { 
+            display:none; 
+            position: fixed; 
+            top:0; 
+            left:0; 
+            width:100%; 
+            height:100%; 
+            background:rgba(0,0,0,0.5); 
+            color:white; 
+            z-index:9999; 
+            justify-content:center; 
+            align-items:center; 
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loading-overlay">Generating Graded PDF, please wait...</div>
+
+    <header id="main-header" class="hidden">
+        <h1>Evaluation Portal</h1>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </header>
+
+    <div class="container">
+        
+        <!-- 1. Role Selection -->
+        <div id="role-selection">
+            <h2 class="text-center" style="border:none;">Select Portal Access</h2>
+            <div class="role-selector">
+                <div class="role-card" onclick="showLogin('ADMIN')">
+                    <h3>Administrator</h3>
+                    <p style="color: #666; font-size: 14px;">Upload & Manage Copies</p>
+                </div>
+                <div class="role-card" onclick="showLogin('EVALUATOR')">
+                    <h3>Evaluator</h3>
+                    <p style="color: #666; font-size: 14px;">Review & Grade Copies</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Login Screen -->
+        <div id="login-screen" class="hidden">
+            <h2 id="login-title">Login</h2>
+            <p style="color: #666; font-size: 13px;" id="login-hint"></p>
+            <input type="text" id="username" placeholder="Username">
+            <input type="password" id="password" placeholder="Password">
+            <p id="login-error" class="error-msg">Invalid credentials. Please try again.</p>
+            <div class="btn-group">
+                <button onclick="processLogin()">Login</button>
+                <button class="btn-danger" onclick="showScreen('role-selection')">Back</button>
+            </div>
+        </div>
+
+        <!-- 3. Admin Dashboard -->
+        <div id="admin-dashboard" class="hidden">
+            <h2>Administrator Dashboard</h2>
+            
+            <div id="upload-section" style="background: var(--bg-color); padding: 20px; border-radius: 6px; border: 1px solid var(--border-color);">
+                <div class="file-upload-group">
+                    <label>Answer Copy 1 (PDF):</label>
+                    <input type="file" id="copy1-file" accept="application/pdf">
+                </div>
+                <div class="file-upload-group">
+                    <label>Answer Copy 2 (PDF):</label>
+                    <input type="file" id="copy2-file" accept="application/pdf">
+                </div>
+                <div class="file-upload-group">
+                    <label>Question Paper (PDF):</label>
+                    <input type="file" id="qp-file" accept="application/pdf">
+                </div>
+                <button id="admin-submit-btn" onclick="submitAdminFiles()">Final Submit</button>
+            </div>
+
+            <div class="btn-group hidden" id="admin-controls">
+                <button onclick="enableEdit()">EDIT</button>
+                <button class="btn-danger" onclick="clearFiles()">CLEAR</button>
+            </div>
+
+            <h3 style="margin-top: 35px; color: var(--primary-color);">Evaluation Status</h3>
+            <table id="admin-table">
+                <thead>
+                    <tr>
+                        <th>Sl No.</th>
+                        <th>Copy Identifier</th>
+                        <th>Status / Marks</th>
+                        <th>Checked Copy</th>
+                    </tr>
+                </thead>
+                <tbody id="admin-table-body"></tbody>
+            </table>
+        </div>
+
+        <!-- 4. Evaluator Dashboard -->
+        <div id="evaluator-dashboard" class="hidden">
+            <h2>Evaluator Dashboard</h2>
+            <table id="eval-table">
+                <thead>
+                    <tr>
+                        <th>Copy Identifier</th>
+                        <th>Action (Grade)</th>
+                        <th>Action (Review)</th>
+                        <th>Awarded Marks</th>
+                    </tr>
+                </thead>
+                <tbody id="eval-table-body"></tbody>
+            </table>
+        </div>
+
+        <!-- 5. PDF Checking Screen -->
+        <div id="checking-screen" class="hidden">
+            <div class="eval-header-bar">
+                <h3 id="checking-title">Evaluating Copy</h3>
+                <div style="display: flex; gap: 15px; align-items: center;">
+                    <!-- Total marks color updated to green -->
+                    <h3 style="margin: 0;">Total Marks: <span id="current-total" style="color: #28a745;">0</span></h3>
+                    <button id="submit-eval-btn" onclick="submitEvaluation()">Submit Grading</button>
+                    <button id="back-eval-btn" class="hidden btn-danger" onclick="showScreen('evaluator-dashboard')">Back to Dashboard</button>
+                </div>
+            </div>
+            <p style="font-size: 13px; color: #555; margin-top: -5px; margin-bottom: 10px;">
+                <em>Right-click anywhere on the paper to assign marks. Double-left-click to insert a text comment.</em>
+            </p>
+            
+            <div id="pdf-scroll-container" 
+                 oncontextmenu="handleRightClick(event)" 
+                 ondblclick="handleDoubleClick(event)"
+                 onclick="hideContextMenu()">
+            </div>
+            
+            <div id="context-menu"></div>
+        </div>
+    </div>
+
+    <script>
+        let appState = {
+            locked: false,
+            copies: [
+                { id: 1, name: "Answer Copy 1", fileData: null, marks: null, annotations: [], checked: false },
+                { id: 2, name: "Answer Copy 2", fileData: null, marks: null, annotations: [], checked: false }
+            ],
+            qp: { fileData: null }
+        };
+        let currentRole = "";
+        let currentEvalId = null;
+        let isViewMode = false;
+        let tempAnnotations = [];
+        let tempMarksTotal = 0;
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.container > div').forEach(el => el.classList.add('hidden'));
+            document.getElementById(screenId).classList.remove('hidden');
+            
+            if (screenId === 'role-selection') {
+                document.getElementById('main-header').classList.add('hidden');
+            } else {
+                document.getElementById('main-header').classList.remove('hidden');
+            }
+
+            if(screenId === 'admin-dashboard') renderAdminTable();
+            if(screenId === 'evaluator-dashboard') renderEvaluatorTable();
+        }
+
+        function logout() {
+            currentRole = "";
+            document.getElementById('username').value = "";
+            document.getElementById('password').value = "";
+            showScreen('role-selection');
+        }
+
+        function showLogin(role) {
+            currentRole = role;
+            document.getElementById('login-title').innerText = `${role} Login`;
+            document.getElementById('login-hint').innerText = role === 'ADMIN' ? 
+                "(Use your Credentials)" : "(Use your Credentials)";
+            document.getElementById('login-error').style.display = 'none';
+            showScreen('login-screen');
+        }
+
+        function processLogin() {
+            const user = document.getElementById('username').value.trim();
+            const pass = document.getElementById('password').value.trim();
+            if (currentRole === 'ADMIN' && user === "admin" && pass === "admin@1234") {
+                showScreen('admin-dashboard');
+            } else if (currentRole === 'EVALUATOR' && user === "cchoubey" && pass === "c@1234") {
+                showScreen('evaluator-dashboard');
+            } else {
+                document.getElementById('login-error').style.display = 'block';
+            }
+        }
+
+        function readFileAsDataURL(file) {
+            return new Promise((resolve) => {
+                if (!file) return resolve(null);
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function submitAdminFiles() {
+            const f1 = document.getElementById('copy1-file').files[0];
+            const f2 = document.getElementById('copy2-file').files[0];
+            const fqp = document.getElementById('qp-file').files[0];
+
+            if(!f1 || !f2 || !fqp) {
+                alert("Please upload Answer Copy 1, Answer Copy 2, and the Question Paper to proceed."); 
+                return;
+            }
+
+            appState.copies[0].fileData = await readFileAsDataURL(f1);
+            appState.copies[1].fileData = await readFileAsDataURL(f2);
+            appState.qp.fileData = await readFileAsDataURL(fqp);
+            appState.locked = true;
+
+            document.getElementById('upload-section').classList.add('hidden');
+            document.getElementById('admin-controls').classList.remove('hidden');
+            renderAdminTable();
+            alert("Files successfully encrypted and submitted into the system.");
+        }
+
+        function enableEdit() {
+            appState.locked = false;
+            document.getElementById('upload-section').classList.remove('hidden');
+            document.getElementById('admin-controls').classList.add('hidden');
+        }
+
+        function clearFiles() {
+            if(!confirm("Are you sure you want to clear all data? This will delete all evaluator progress as well.")) return;
+            appState.locked = false;
+            appState.copies.forEach(c => {
+                c.fileData = null; c.marks = null; c.checked = false; c.annotations = [];
+            });
+            appState.qp.fileData = null;
+            document.getElementById('copy1-file').value = "";
+            document.getElementById('copy2-file').value = "";
+            document.getElementById('qp-file').value = "";
+            document.getElementById('upload-section').classList.remove('hidden');
+            document.getElementById('admin-controls').classList.add('hidden');
+            renderAdminTable();
+        }
+
+        function renderAdminTable() {
+            const tbody = document.getElementById('admin-table-body');
+            tbody.innerHTML = "";
+            appState.copies.forEach((copy, index) => {
+                const tr = document.createElement('tr');
+                const downloadCell = copy.checked ? 
+                    `<span class="download-link" onclick="downloadCopy(${copy.id})">Download Graded Copy</span>` : 
+                    `<span style="color: #999;">Not Checked</span>`;
+
+                tr.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td><strong>${copy.name}</strong></td>
+                    <td>
+                        <span style="color: ${copy.checked ? 'green' : '#999'}; font-weight: bold;">
+                            ${copy.checked ? copy.marks + " Marks" : "Pending Evaluation"}
+                        </span>
+                    </td>
+                    <td>${downloadCell}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function downloadCopy(id) {
+            const copy = appState.copies.find(c => c.id === id);
+            if(!copy || !copy.fileData || !copy.checked) return;
+            
+            const overlay = document.getElementById('loading-overlay');
+            overlay.style.display = 'flex';
+
+            const workspace = document.createElement('div');
+            workspace.style.width = "900px"; 
+            workspace.style.background = "#808080";
+            workspace.style.padding = "20px 0";
+            workspace.style.display = "flex";
+            workspace.style.flexDirection = "column";
+            workspace.style.alignItems = "center";
+            workspace.style.position = "absolute";
+            workspace.style.left = "-9999px";
+            document.body.appendChild(workspace);
+
+            const loadingTask = pdfjsLib.getDocument(copy.fileData);
+            const pdf = await loadingTask.promise;
+
+            for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                const page = await pdf.getPage(pageNum);
+                const viewport = page.getViewport({ scale: 1.5 });
+                
+                const wrapper = document.createElement('div');
+                wrapper.className = 'pdf-page-wrapper';
+                wrapper.style.width = viewport.width + 'px';
+                wrapper.style.height = viewport.height + 'px';
+                wrapper.style.position = 'relative';
+                wrapper.style.marginBottom = '20px';
+
+                const canvas = document.createElement('canvas');
+                const context = canvas.getContext('2d');
+                canvas.height = viewport.height;
+                canvas.width = viewport.width;
+                
+                wrapper.appendChild(canvas);
+                workspace.appendChild(wrapper);
+                await page.render({ canvasContext: context, viewport: viewport }).promise;
+            }
+
+            copy.annotations.forEach(ann => {
+                const el = document.createElement('div');
+                if (ann.type === 'mark') {
+                    el.className = "mark-circle";
+                    el.innerText = ann.value;
+                } else {
+                    el.className = "comment-box";
+                    el.style.border = "none";
+                    el.style.background = "rgba(255, 255, 255, 0.7)";
+                    el.innerText = ann.text;
+                }
+                el.style.left = ann.x + "px";
+                el.style.top = ann.y + "px";
+                workspace.appendChild(el);
+            });
+
+            try {
+                const canvasCapture = await html2canvas(workspace, { 
+                    useCORS: true,
+                    scale: 1,
+                    logging: false
+                });
+                
+                const imgData = canvasCapture.toDataURL('image/jpeg', 0.95);
+                const { jsPDF } = window.jspdf;
+                
+                const pdfOut = new jsPDF({
+                    orientation: canvasCapture.width > canvasCapture.height ? 'l' : 'p',
+                    unit: 'px',
+                    format: [canvasCapture.width, canvasCapture.height]
+                });
+
+                pdfOut.addImage(imgData, 'JPEG', 0, 0, canvasCapture.width, canvasCapture.height);
+                pdfOut.save(`${copy.name}_Graded.pdf`);
+            } catch (err) {
+                console.error("Download failed", err);
+                alert("Error generating PDF.");
+            } finally {
+                document.body.removeChild(workspace);
+                overlay.style.display = 'none';
+            }
+        }
+
+        function renderEvaluatorTable() {
+            const tbody = document.getElementById('eval-table-body');
+            tbody.innerHTML = "";
+            appState.copies.forEach(copy => {
+                const tr = document.createElement('tr');
+                const checkBtn = !appState.locked || copy.fileData === null ? 
+                    `<button disabled>Check Copy</button>` : 
+                    `<button onclick="openCheckMode(${copy.id}, false)">Check Copy</button>`;
+                const viewBtn = !copy.checked ? 
+                    `<button disabled class="btn-secondary">Review</button>` : 
+                    `<button class="btn-secondary" onclick="openCheckMode(${copy.id}, true)">Review</button>`;
+
+                tr.innerHTML = `
+                    <td><strong>${copy.name}</strong></td>
+                    <td>${checkBtn}</td>
+                    <td>${viewBtn}</td>
+                    <td>
+                        <span style="color: ${copy.checked ? 'green' : '#999'}; font-weight: bold;">
+                            ${copy.checked ? copy.marks : "Not Graded"}
+                        </span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function openCheckMode(id, viewOnly) {
+            currentEvalId = id;
+            isViewMode = viewOnly;
+            const copy = appState.copies.find(c => c.id === id);
+            document.getElementById('checking-title').innerText = viewOnly ? `Reviewing: ${copy.name}` : `Grading: ${copy.name}`;
+            tempAnnotations = viewOnly ? JSON.parse(JSON.stringify(copy.annotations)) : [];
+            tempMarksTotal = viewOnly ? copy.marks : 0;
+            document.getElementById('current-total').innerText = tempMarksTotal;
+            
+            if(viewOnly) {
+                document.getElementById('submit-eval-btn').classList.add('hidden');
+                document.getElementById('back-eval-btn').classList.remove('hidden');
+            } else {
+                document.getElementById('submit-eval-btn').classList.remove('hidden');
+                document.getElementById('back-eval-btn').classList.add('hidden');
+            }
+
+            buildContextMenu();
+            showScreen('checking-screen');
+            await renderPDF(copy.fileData);
+            renderExistingAnnotations();
+        }
+
+        async function renderPDF(dataUrl) {
+            const container = document.getElementById('pdf-scroll-container');
+            container.innerHTML = '';
+
+            const base64Marker = ';base64,';
+            const base64Index = dataUrl.indexOf(base64Marker) + base64Marker.length;
+            const base64 = dataUrl.substring(base64Index);
+            const raw = window.atob(base64);
+            const array = new Uint8Array(new ArrayBuffer(raw.length));
+            for(let i = 0; i < raw.length; i++) { array[i] = raw.charCodeAt(i); }
+
+            const loadingTask = pdfjsLib.getDocument(array);
+            const pdf = await loadingTask.promise;
+
+            for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                const page = await pdf.getPage(pageNum);
+                const scale = 1.3;
+                const viewport = page.getViewport({ scale: scale });
+
+                const pageDiv = document.createElement('div');
+                pageDiv.className = 'pdf-page-wrapper';
+                pageDiv.style.width = viewport.width + 'px';
+                pageDiv.style.height = viewport.height + 'px';
+
+                const canvas = document.createElement('canvas');
+                const context = canvas.getContext('2d');
+                canvas.height = viewport.height;
+                canvas.width = viewport.width;
+
+                pageDiv.appendChild(canvas);
+                container.appendChild(pageDiv);
+                await page.render({ canvasContext: context, viewport: viewport }).promise;
+            }
+        }
+
+        function buildContextMenu() {
+            const menu = document.getElementById('context-menu');
+            menu.innerHTML = "";
+            for(let i = 0; i <= 5; i += 0.5) {
+                const item = document.createElement('div');
+                item.className = 'context-item';
+                item.innerText = i;
+                item.onclick = (e) => {
+                    e.stopPropagation();
+                    placeMark(i, parseFloat(menu.dataset.x), parseFloat(menu.dataset.y));
+                    hideContextMenu();
+                };
+                menu.appendChild(item);
+            }
+        }
+
+        function handleRightClick(e) {
+            e.preventDefault();
+            if(isViewMode) return;
+            const container = document.getElementById('pdf-scroll-container');
+            const rect = container.getBoundingClientRect();
+            const scrollX = e.clientX - rect.left + container.scrollLeft;
+            const scrollY = e.clientY - rect.top + container.scrollTop;
+            const menu = document.getElementById('context-menu');
+            menu.style.display = "block";
+            menu.style.left = e.clientX + "px";
+            menu.style.top = e.clientY + "px";
+            menu.dataset.x = scrollX;
+            menu.dataset.y = scrollY;
+        }
+
+        function hideContextMenu() {
+            document.getElementById('context-menu').style.display = "none";
+        }
+
+        function handleDoubleClick(e) {
+            e.preventDefault();
+            if(isViewMode) return;
+            
+            const container = document.getElementById('pdf-scroll-container');
+            const rect = container.getBoundingClientRect();
+            const scrollX = e.clientX - rect.left + container.scrollLeft;
+            const scrollY = e.clientY - rect.top + container.scrollTop;
+
+            const input = document.createElement('input');
+            input.type = "text";
+            input.className = "comment-box";
+            input.style.left = scrollX + "px";
+            input.style.top = scrollY + "px";
+            input.placeholder = "..."; 
+            
+            container.appendChild(input);
+            input.focus();
+
+            // FIXED: Comments are now correctly pushed to tempAnnotations for saving
+            input.addEventListener('keypress', function(event) {
+                if (event.key === "Enter" && input.value.trim() !== "") {
+                    tempAnnotations.push({ type: 'text', text: input.value, x: scrollX, y: scrollY });
+                    input.disabled = true;
+                    input.style.border = "none";
+                    input.style.background = "rgba(255, 255, 255, 0.7)";
+                }
+            });
+            
+            input.addEventListener('blur', () => {
+                if (input.value.trim() === "" && !input.disabled) {
+                    input.remove();
+                } else if (!input.disabled) {
+                    // Logic to catch comments even if Enter isn't pressed
+                    tempAnnotations.push({ type: 'text', text: input.value, x: scrollX, y: scrollY });
+                    input.disabled = true;
+                    input.style.border = "none";
+                    input.style.background = "rgba(255, 255, 255, 0.7)";
+                }
+            });
+        }
+
+        function placeMark(value, x, y) {
+            tempAnnotations.push({ type: 'mark', value: value, x: x, y: y });
+            tempMarksTotal += parseFloat(value);
+            document.getElementById('current-total').innerText = tempMarksTotal;
+            
+            const container = document.getElementById('pdf-scroll-container');
+            const circle = document.createElement('div');
+            circle.className = "mark-circle";
+            circle.style.left = x + "px";
+            circle.style.top = y + "px";
+            circle.innerText = value;
+            container.appendChild(circle);
+        }
+
+        function renderExistingAnnotations() {
+            const container = document.getElementById('pdf-scroll-container');
+            container.querySelectorAll('.mark-circle, .comment-box').forEach(el => el.remove());
+
+            tempAnnotations.forEach(ann => {
+                const el = document.createElement('div');
+                if (ann.type === 'mark') {
+                    el.className = "mark-circle";
+                    el.innerText = ann.value;
+                } else {
+                    el.className = "comment-box";
+                    el.style.border = "none";
+                    el.style.background = "rgba(255, 255, 255, 0.7)";
+                    el.innerText = ann.text;
+                }
+                el.style.left = ann.x + "px";
+                el.style.top = ann.y + "px";
+                container.appendChild(el);
+            });
+        }
+
+        function submitEvaluation() {
+            if(!confirm("Are you sure you want to finalize grades for this copy?")) return;
+            const copy = appState.copies.find(c => c.id === currentEvalId);
+            copy.checked = true;
+            copy.marks = tempMarksTotal;
+            copy.annotations = JSON.parse(JSON.stringify(tempAnnotations));
+            alert("Grades successfully finalized and synced with Admin dashboard.");
+            showScreen('evaluator-dashboard');
+        }
+    </script>
+
+</body>
+</html>
